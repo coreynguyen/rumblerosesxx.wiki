@@ -230,24 +230,59 @@ Represents a single material parameter associated with a mesh, defining properti
 
 Depending on the `type` field, the `data` field's structure varies. Below is a table mapping each `type` to its corresponding data structure.
 
-| **Type Identifier**       | **Data Type**            | **Variable Name**                  | **Description**                                     |
-|---------------------------|--------------------------|------------------------------------|-----------------------------------------------------|
-| `g_f4MatAmbCol`           | `float[4]`               | `ambient_color`                    | Ambient color `(r, g, b, a)`                        |
-| `g_f4MatDifCol`           | `float[4]`               | `diffuse_color`                    | Diffuse color `(r, g, b, a)`                        |
-| `g_f4SpecularCol`         | `float[4]`               | `specular_color`                   | Specular color `(r, g, b, a)`                       |
-| `g_fSpecularLev`          | `float`                  | `specular_level`                   | Specular level                                      |
-| `g_iSpecularPow`          | `uint32`                 | `specular_power`                   | Specular power                                      |
-| `g_fHDRAlpha`             | `float`                  | `hdr_alpha`                        | HDR alpha value                                     |
-| `g_bUseRefRegMap`         | `uint32`                 | `use_reflection_map`               | Flag to use reflection regular map (`1` = true)     |
-| `g_bReflectAdd`           | `uint32`                 | `use_additive_reflection`          | Flag to use additive reflection (`1` = true)        |
-| `g_fReflectAlpha`         | `float`                  | `reflection_alpha`                 | Reflection alpha value                              |
-| `texDiffuse`              | `uint32`                 | `diffuse_texture_id`               | Identifier for the diffuse texture                  |
-| `texSpecularMap`          | `uint32`                 | `specular_map_texture_id`          | Identifier for the specular map texture             |
-| `texCubeRefction`         | `uint32`                 | `cube_reflection_texture_id`       | Identifier for the cube reflection texture          |
-| `g_bUseRefCube`           | `uint32`                 | `use_reflection_cube`              | Flag to use reflection cube (`1` = true)            |
-| `texNormal`               | `uint32`                 | `normal_map_texture_id`            | Identifier for the normal map texture               |
-| `texSphRefction`          | `uint32`                 | `spherical_reflection_texture_id`  | Identifier for the spherical reflection texture     |
-| `texRefctionReg`          | `uint32`                 | `reflection_regular_texture_id`    | Identifier for the reflection regular texture       |
+| **Parameter Name**        | **Type**       | **Description**                                                                                                                                 |
+|---------------------------|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| `g_bDiffTangent`          | Boolean        | Enables or disables the use of tangent space normal mapping.                                                                                   |
+| `g_bDrawWrinkle`          | Boolean        | Toggles the rendering of wrinkle effects on the character's skin.                                                                              |
+| `g_bReflectAdd`           | Boolean        | Enables or disables additional reflections on the surface (e.g., environmental reflections).                                                   |
+| `g_bUseGlow`              | Boolean        | Toggles glow effects for materials (used for HDR-like glow effects).                                                                           |
+| `g_bUseRefCube`           | Boolean        | Enables or disables the use of a cube map for environmental reflections.                                                                       |
+| `g_bUseRefRegMap`         | Boolean        | Toggles the use of a reflection region map for specific material regions.                                                                      |
+| `g_f2WrinkleRegU`         | Vector2        | UV region control for wrinkles along the U direction.                                                                                         |
+| `g_f2WrinkleRegV`         | Vector2        | UV region control for wrinkles along the V direction.                                                                                         |
+| `g_f4BruiseCol`           | Vector4        | RGBA color of bruises applied to the character's skin.                                                                                         |
+| `g_f4Fairy`               | Vector4        | Internal debug or auxiliary parameter, possibly unused or experimental.                                                                        |
+| `g_f4FairyColorC`         | Vector4        | Color control for internal or auxiliary fairy-like effects (debug/placeholder).                                                                |
+| `g_f4FairyColorO`         | Vector4        | Secondary color control for fairy-like effects.                                                                                                |
+| `g_f4FairyLv`             | Vector4        | Intensity levels for fairy-like effects (likely not used in final rendering).                                                                  |
+| `g_f4MatAmbCol`           | Vector4        | Material ambient color (RGBA). Controls the ambient light response of the material.                                                           |
+| `g_f4MatDifCol`           | Vector4        | Material diffuse color (RGBA). Determines the primary shading color under lighting.                                                           |
+| `g_f4Scale`               | Vector4        | General scale control for materials, potentially affecting tiling or texture scaling.                                                         |
+| `g_f4SpecularCol`         | Vector4        | Material specular color (RGBA). Determines the color and intensity of specular highlights.                                                     |
+| `g_f4TileEffVal`          | Vector4        | Values controlling texture tiling effects (e.g., scaling, displacement).                                                                       |
+| `g_fAmbOccDif`            | Float          | Diffuse contribution from ambient occlusion.                                                                                                  |
+| `g_fAmbOccLev`            | Float          | Ambient occlusion intensity level.                                                                                                            |
+| `g_fBruiseLev`            | Float          | Intensity level of bruises on the character's skin.                                                                                           |
+| `g_fHDRAlpha`             | Float          | Intensity of HDR-like effects on the material (brightness multiplier).                                                                         |
+| `g_fNoizeSpeed`           | Float          | Speed of noise effects, potentially for water or sweat rendering.                                                                              |
+| `g_fReflectAlpha`         | Float          | Reflection transparency. Higher values make reflections more subtle.                                                                          |
+| `g_fScrollU`, `g_fScrollV`| Float          | UV scrolling parameters for animated textures (e.g., sweat or water movement).                                                                |
+| `g_fScrollU2` to `g_fScrollV4`| Float    | Secondary UV scrolling layers for multi-layered texture animations.                                                                            |
+| `g_fSL_Scale`             | Float          | Scale factor for surface-level effects, such as fine normal details.                                                                          |
+| `g_fSpecularLev`          | Float          | Intensity of specular highlights.                                                                                                             |
+| `g_fSweatLev`             | Float          | Intensity of sweat effects.                                                                                                                   |
+| `g_fSweatSPA`             | Float          | Specular intensity adjustment for sweat effects.                                                                                              |
+| `g_fTileCountU`, `g_fTileCountV` | Float  | Number of times textures are tiled along U and V axes.                                                                                        |
+| `g_fTileEffSw`            | Float          | Switch or intensity control for tiling effects.                                                                                               |
+| `g_fvLightLimit`          | Vector4        | Limits for light contribution to the material.                                                                                                |
+| `g_fWaveSpeed`            | Float          | Speed of wave-like effects, potentially for water or fabric physics.                                                                          |
+| `g_fWrinkleBlend`         | Float          | Blend intensity for wrinkle effects.                                                                                                          |
+| `g_iBruiseParts`          | Integer        | Index or ID for the part of the body where bruises are applied.                                                                               |
+| `g_iSpecularPow`          | Integer        | Power (sharpness) of specular highlights.                                                                                                     |
+| `g_iWrinkleParts`         | Integer        | Index or ID for the part of the body where wrinkles are applied.                                                                              |
+| `g_texDiffuse`            | Texture Index  | Index of the diffuse texture map.                                                                                                             |
+| `texCubeRefction`         | Texture Index  | Index of the cube map used for reflections.                                                                                                   |
+| `texDiffuse`              | Texture Index  | Duplicate or secondary diffuse texture index.                                                                                                 |
+| `texNoizeMap`             | Texture Index  | Index of the noise texture map.                                                                                                               |
+| `texNormal`               | Texture Index  | Index of the normal map texture.                                                                                                              |
+| `texOcclusion`            | Texture Index  | Index of the ambient occlusion texture map.                                                                                                   |
+| `texRefctionReg`          | Texture Index  | Index of the reflection region map.                                                                                                           |
+| `texSpecularMap`          | Texture Index  | Index of the specular map texture.                                                                                                            |
+| `texSphRefction`          | Texture Index  | Index of a spherical reflection map.                                                                                                          |
+| `texTilingMap`            | Texture Index  | Index of the texture used for tiling effects.                                                                                                 |
+| `texUVScroll` to `texUVScroll4` | Texture Index | Indices of textures with animated UV scrolling.                                                                                              |
+| `texWrinkleMap`           | Texture Index  | Index of the texture used for wrinkle effects.                                                                                               |
+
 
 *Note*: Unknown types encountered during parsing should be documented for future reference.
 
