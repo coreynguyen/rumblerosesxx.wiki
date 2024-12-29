@@ -9,14 +9,14 @@
    - [4.1. YokesObject Header (`YokesObject_t`)](#41-yokesobject-header-yokesobject_t)
    - [4.2. Pointer Offsets Structure (`PointerOffsets_t`)](#42-pointer-offsets-structure-pointeroffsetst)
    - [4.3. Bone Structure (`Bone_t`)](#43-bone-structure-bonet)
-   - [4.4. Attachments Structure (`Attach_t`)](#44-attachments-structure-attach_t)
+   - [4.4. Attachments Structure (`Object_t`)](#44-object_names-structure-attach_t)
    - [4.5. Mesh Structure (`Mesh_t`)](#45-mesh-structure-mesht)
      - [4.5.1. Material Parameters (`Material_t`)](#451-material-parameters-material_t)
      - [4.5.2. Vertex Data (`Vertex_t`)](#452-vertex-data-vertex_t)
        - [4.5.2.1. Weights (`Weight_t`)](#4521-weights-weight_t)
        - [4.5.2.2. Texture Coordinates (`TexCoord_t`)](#4522-texture-coordinates-texcoord_t)
      - [4.5.3. Faces (`Face_t`)](#453-faces-facet)
-   - [4.6. Mesh Names Structure (`MeshNames_t`)](#46-mesh-names-structure-meshnamest)
+   - [4.6. Textures Structure (`Texture_t`)](#46-mesh-names-structure-meshnamest)
 5. [Data Parsing Workflow](#5-data-parsing-workflow)
 6. [Flow Diagram](#6-flow-diagram)
 7. [Additional Notes](#7-additional-notes)
@@ -25,7 +25,7 @@
 
 ## Introduction
 
-The Yokes Object file format (`*.yobj`) is utilized in the Xbox 360 game **Rumble Roses XX** to store comprehensive 3D object data. This includes meshes, skeletal animations, materials, vertices, weights, texture coordinates, and attachments essential for rendering in-game models. This specification provides an in-depth overview of the Yokes Object file structure, detailing each component's layout, data types, and descriptions to facilitate accurate parsing and manipulation.
+The Yokes Object file format (`*.yobj`) is utilized in the Xbox 360 game **Rumble Roses XX** to store comprehensive 3D object data. This includes meshes, skeletal animations, materials, vertices, weights, texture coordinates, and object_names essential for rendering in-game models. This specification provides an in-depth overview of the Yokes Object file structure, detailing each component's layout, data types, and descriptions to facilitate accurate parsing and manipulation.
 
 ## General Information
 
@@ -35,20 +35,20 @@ The Yokes Object file format (`*.yobj`) is utilized in the Xbox 360 game **Rumbl
   - Header (`YokesObject_t`)
   - Pointer Offsets (`PointerOffsets_t`)
   - Bones (`Bone_t`)
-  - Attachments (`Attach_t`)
+  - Attachments (`Object_t`)
   - Meshes (`Mesh_t`)
     - Material Parameters (`Material_t`)
     - Vertex Data (`Vertex_t`)
       - Weights (`Weight_t`)
       - Texture Coordinates (`TexCoord_t`)
     - Faces (`Face_t`)
-  - Mesh Names (`MeshNames_t`)
+  - Textures (`Texture_t`)
 
 Understanding the interrelation between these structures is crucial for accurate file parsing and data extraction.
 
 ## File Structure Overview
 
-The Yokes Object file begins with a **header** that outlines the overall structure, including counts and offsets to various data blocks such as pointer offsets, bones, attachments, meshes, and mesh names. Following the header, the file contains multiple data sections that are interlinked via the provided offsets. Each mesh may reference multiple materials, vertices, weights, texture coordinates, and faces, while bones define the skeletal structure for animations. Additionally, mesh names are stored separately to provide identifiers for each mesh within the object.
+The Yokes Object file begins with a **header** that outlines the overall structure, including counts and offsets to various data blocks such as pointer offsets, bones, object_names, meshes, and mesh names. Following the header, the file contains multiple data sections that are interlinked via the provided offsets. Each mesh may reference multiple materials, vertices, weights, texture coordinates, and faces, while bones define the skeletal structure for animations. Additionally, mesh names are stored separately to provide identifiers for each mesh within the object.
 
 ---
 
@@ -69,11 +69,11 @@ The header serves as the entry point to the Yokes Object file, containing essent
 | `0x18`           | 4                | `uint32`      | `mesh_count`       | Number of meshes contained in the file                 |
 | `0x1C`           | 4                | `uint32`      | `mesh_offset`      | Offset to the Meshes block (`Mesh_t[]`)                |
 | `0x20`           | 4                | `uint32`      | `skeleton_count`   | Number of bones in the skeleton (`Bone_t[]`)           |
-| `0x24`           | 4                | `uint32`      | `mesh_name_count`  | Number of mesh names                                    |
+| `0x24`           | 4                | `uint32`      | `texture_count`  | Number of mesh names                                    |
 | `0x28`           | 4                | `uint32`      | `skeleton_offset`  | Offset to the Bones block (`Bone_t[]`)                 |
-| `0x2C`           | 4                | `uint32`      | `mesh_name_offset` | Offset to the Mesh Names block (`MeshNames_t[]`)        |
-| `0x30`           | 4                | `uint32`      | `attachment_offset`| Offset to the Attachments block (`Attach_t[]`)         |
-| `0x34`           | 4                | `uint32`      | `attachment_count` | Number of attachments contained in the file            |
+| `0x2C`           | 4                | `uint32`      | `texture_offset` | Offset to the Textures block (`Texture_t[]`)        |
+| `0x30`           | 4                | `uint32`      | `object_name_offset`| Offset to the Attachments block (`Object_t[]`)         |
+| `0x34`           | 4                | `uint32`      | `object_name_count` | Number of object_names contained in the file            |
 | `0x38`           | 4                | `uint32`      | `unknown_07`       | Unknown, typically `0`                                 |
 | `0x3C`           | 4                | `uint32`      | `unknown_08`       | Unknown, typically `0`                                 |
 | `0x40`           | 4                | `uint32`      | `unknown_09`       | Unknown, typically `0`                                 |
@@ -84,8 +84,8 @@ The header serves as the entry point to the Yokes Object file, containing essent
 - **Pointer Offsets**: `PointerOffsets_t` structure located at `pof0_offset`.
 - **Meshes**: Array of `Mesh_t` structures located at `mesh_offset`.
 - **Bones**: Array of `Bone_t` structures located at `skeleton_offset`.
-- **Mesh Names**: Array of `MeshNames_t` structures located at `mesh_name_offset`.
-- **Attachments**: Array of `Attach_t` structures located at `attachment_offset`.
+- **Textures**: Array of `Texture_t` structures located at `texture_offset`.
+- **Attachments**: Array of `Object_t` structures located at `object_name_offset`.
 
 ---
 
@@ -157,13 +157,13 @@ Defines a single bone within the skeletal structure for animations.
 
 ---
 
-### 4.4. Attachments Structure (`Attach_t`)
+### 4.4. Attachments Structure (`Object_t`)
 
-Defines an attachment point or object within the Yokes Object, potentially used for attaching additional models or effects.
+Defines an object_name point or object within the Yokes Object, potentially used for attaching additional models or effects.
 
 | **Offset (Hex)** | **Size (Bytes)** | **Data Type** | **Variable Name** | **Description**                  |
 |------------------|------------------|---------------|--------------------|----------------------------------|
-| `0x00`           | 16               | `char[16]`    | `name`             | Name of the attachment           |
+| `0x00`           | 16               | `char[16]`    | `name`             | Name of the object_name           |
 | `0x10`           | 4                | `uint32`      | `unknown_054`      | Unknown field                    |
 | `0x14`           | 4                | `uint32`      | `unknown_055`      | Unknown field                    |
 | `0x18`           | 4                | `uint32`      | `unknown_056`      | Unknown field                    |
@@ -352,17 +352,17 @@ Represents a single face (polygon) within a mesh, including its type, count, and
 
 ---
 
-### 4.6. Mesh Names Structure (`MeshNames_t`)
+### 4.6. Textures Structure (`Texture_t`)
 
 Represents the names associated with each mesh within the Yokes Object. Each mesh name is a fixed-length string of 16 characters.
 
 | **Offset (Hex)** | **Size (Bytes)** | **Data Type** | **Variable Name** | **Description**                  |
 |------------------|------------------|---------------|--------------------|----------------------------------|
-| `0x00`           | 16               | `char[16]`    | `mesh_name`        | Name of the mesh                 |
+| `0x00`           | 16               | `char[16]`    | `texture`        | Name of the mesh                 |
 
 **Structure**:
 
-- **Array**: Multiple `MeshNames_t` structures are stored sequentially based on `mesh_name_count`.
+- **Array**: Multiple `Texture_t` structures are stored sequentially based on `texture_count`.
 
 *Note*: Mesh names are essential for identifying and referencing individual meshes within the object, especially when applying materials or animations.
 
@@ -388,9 +388,9 @@ To accurately parse a Yokes Object (`*.yobj`) file, follow the sequence below:
    - Seek to `skeleton_offset`.
    - Iterate `skeleton_count` times to read each `Bone_t` structure.
 
-5. **Read Attachments (`Attach_t[]`)**:
-   - Seek to `attachment_offset`.
-   - Iterate `attachment_count` times to read each `Attach_t` structure.
+5. **Read Object Names (`Object_t[]`)**:
+   - Seek to `object_name_offset`.
+   - Iterate `object_name_count` times to read each `Object_t` structure.
 
 6. **Read Meshes (`Mesh_t[]`)**:
    - Seek to `mesh_offset`.
@@ -426,9 +426,9 @@ To accurately parse a Yokes Object (`*.yobj`) file, follow the sequence below:
            - Seek to `face_offset` and read `face_count` `uint16` indices.
            - Store in `faces`.
 
-7. **Read Mesh Names (`MeshNames_t[]`)**:
-   - Seek to `mesh_name_offset`.
-   - Iterate `mesh_name_count` times to read each `MeshNames_t` structure.
+7. **Read Texture Names (`Texture_t[]`)**:
+   - Seek to `texture_offset`.
+   - Iterate `texture_count` times to read each `Texture_t` structure.
 
 8. **Process Dynamic Data**:
    - Use the decoded pointer offsets to locate and parse additional dynamic data as needed.
@@ -456,10 +456,10 @@ The following text-based flow diagram illustrates the hierarchical structure and
 | mesh_offset               |    | encoding[ ]               |
 | skel_count                |    | offsets[ ]                |
 | skel_offset               |    +---------------------------+
-| mesh_name_count           |
-| mesh_name_offset          |
-| attachment_count          |
-| attachment_offset         |
+| texture_count           |
+| texture_offset          |
+| object_name_count          |
+| object_name_offset         |
 +---------------------------+
               |
               +-----------------------------------+
@@ -469,7 +469,7 @@ The following text-based flow diagram illustrates the hierarchical structure and
               |                   |                               |
               |                   v                               v
               |     +---------------------------+     +---------------------------+
-              |     |        Bone_t[ ]          |     |      Attach_t[ ]          |
+              |     |        Bone_t[ ]          |     |      Object_t[ ]          |
               |     |---------------------------|     |---------------------------|
               |     | bone_name[16]             |     | name[16]                  |
               |     | bone_position[3]          |     | unk054                    |
@@ -483,9 +483,9 @@ The following text-based flow diagram illustrates the hierarchical structure and
               |                                                    |
               v                                                    v
 +---------------------------+                         +---------------------------+
-|        Mesh_t[ ]          |                         |      Mesh Names           |
+|        Mesh_t[ ]          |                         |      Textures           |
 |---------------------------|                         |---------------------------|
-| vertex_count              |                         | name[16][mesh_name_count] |
+| vertex_count              |                         | name[16][texture_count] |
 | element_count             |                         +---------------------------+
 | bone_map_count            |
 | bone_map[20]              |   <----------------------- References mesh names
@@ -550,7 +550,7 @@ The following text-based flow diagram illustrates the hierarchical structure and
 
 - **Extensibility**: The specification is based on the provided MaxScript. Future updates to the game or additional data structures may necessitate revisions to this specification.
 
-- **Mesh Names Importance**: Mesh names (`MeshNames_t`) provide identifiers for individual meshes, which can be crucial when applying materials, animations, or for referencing in external tools.
+- **Textures Importance**: Mesh names (`Texture_t`) provide identifiers for individual meshes, which can be crucial when applying materials, animations, or for referencing in external tools.
 
 - **Pointer Offsets Usage**: The `PointerOffsets_t` structure efficiently manages references within the file, reducing redundancy and optimizing memory usage.
 
